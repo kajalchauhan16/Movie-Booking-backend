@@ -1,11 +1,8 @@
 const Movie = require("../model/MovieModel");
-// const Show = require("../model/SeatModel");
-// const createSeats = require("../utils/createSeats");
+
 const mongoose = require("mongoose");
 
 const Booking = require("../model/SeatBooking");
-// const Movie = require("../models/MovieModel");
-
 
 exports.addMovie = async (req, res) => {
   try {
@@ -48,11 +45,12 @@ exports.addMovie = async (req, res) => {
     });
   }
 };
+
 exports.getMovies = async (req, res) => {
   try {
     const movies = await Movie.find();
     if (!movies) {
-      return res.status(4004).json({ mssg: "movies not found" });
+      return res.status(400).json({ mssg: "movies not found" });
     } else {
       return res
         .status(200)
@@ -90,16 +88,12 @@ exports.getSingleMovie = async (req, res) => {
 exports.getSeats = async (req, res) => {
   try {
     const { movieId, showDate, showTime } = req.query;
-
- 
     const bookings = await Booking.find({
       movie: movieId,
       showDate,
       showTime
     });
-
     const bookedSeats = bookings.flatMap(b => b.seats);
-
 
     const rows = ["A","B","C","D","E","F","G"];
     const seats = [];
@@ -132,7 +126,6 @@ exports.bookShow = async (req, res) => {
   try {
     const { movieId, userName, showDate, showTime, seats } = req.body;
 
-    // 1. Check movie exists
     const movie = await Movie.findById(movieId);
     if (!movie) {
       return res.status(404).json({
@@ -140,8 +133,6 @@ exports.bookShow = async (req, res) => {
         message: "Movie not found"
       });
     }
-
-    // 2. Check if seats already booked
     const alreadyBooked = await Booking.find({
       movie: movieId,
       showDate,
@@ -155,9 +146,7 @@ exports.bookShow = async (req, res) => {
         message: "Some seats are already booked"
       });
     }
-
-    // 3. Create booking
-    const booking = await Booking.create({
+       const booking = await Booking.create({
       bookingId: `BOOK-${Date.now()}`,
       movie: movieId,
       userName,
@@ -166,9 +155,7 @@ exports.bookShow = async (req, res) => {
       seats,
       totalAmount: seats.length * 200
     });
-
-    // 4. Success response
-    res.status(201).json({
+     res.status(201).json({
       success: true,
       message: "Show booked successfully",
       data: booking
@@ -182,8 +169,6 @@ exports.bookShow = async (req, res) => {
     });
   }
 };
-
-
 
 exports.getTicket = async (req, res) => {
   try {
